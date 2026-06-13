@@ -1,3 +1,7 @@
+import zipfile
+import shutil
+import os
+
 from fastapi import (
     FastAPI,
     UploadFile,
@@ -12,9 +16,6 @@ from fastapi.responses import (
 from fastapi.templating import (
     Jinja2Templates
 )
-
-import shutil
-import os
 
 from parser import parse_swagger
 from pdf_parser import parse_pdf
@@ -57,14 +58,14 @@ def home():
         "API Agent Running"
     }
 
+
 # ==========================
-# UI PAGE
+# UI
 # ==========================
 
 @app.get(
     "/ui"
 )
-
 async def ui(
 
     request: Request
@@ -77,6 +78,47 @@ async def ui(
 
         "index.html"
     )
+
+
+# ==========================
+# CREATE ZIP
+# ==========================
+
+def create_zip():
+
+    zip_path = (
+
+        "outputs/api_outputs.zip"
+    )
+
+    with zipfile.ZipFile(
+
+        zip_path,
+
+        "w"
+
+    ) as zipf:
+
+        zipf.write(
+
+            "outputs/api_test_cases.xlsx",
+
+            arcname=
+
+            "api_test_cases.xlsx"
+        )
+
+        zipf.write(
+
+            "outputs/postman_collection.json",
+
+            arcname=
+
+            "postman_collection.json"
+        )
+
+    return zip_path
+
 
 # ==========================
 # GENERATE
@@ -124,9 +166,7 @@ async def generate(
             buffer
         )
 
-    # ==================
     # PARSER
-    # ==================
 
     if file.filename.endswith(
         ".json"
@@ -159,9 +199,7 @@ async def generate(
             "Only PDF/JSON supported"
         }
 
-    # ==================
     # GENERATE
-    # ==================
 
     positive, negative, boundary, security = (
 
@@ -190,19 +228,17 @@ async def generate(
         "outputs/postman_collection.json"
     )
 
+    create_zip()
+
     return {
 
         "message":
 
         "Generated Successfully",
 
-        "download_excel":
+        "download":
 
-        "http://127.0.0.1:8000/download/excel",
-
-        "download_postman":
-
-        "http://127.0.0.1:8000/download/postman"
+        "http://127.0.0.1:8000/download/zip"
     }
 
 
@@ -222,6 +258,28 @@ async def generate_ui(
 
     return await generate(
         file
+    )
+
+
+# ==========================
+# DOWNLOAD ZIP
+# ==========================
+
+@app.get(
+    "/download/zip"
+)
+
+def download_zip():
+
+    return FileResponse(
+
+        path=
+
+        "outputs/api_outputs.zip",
+
+        filename=
+
+        "api_outputs.zip"
     )
 
 
