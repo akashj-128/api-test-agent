@@ -245,7 +245,6 @@ async def generate(
 # ==========================
 # GENERATE UI
 # ==========================
-
 @app.post(
     "/generate-ui"
 )
@@ -256,11 +255,24 @@ async def generate_ui(
 
 ):
 
-    return await generate(
+    await generate(
         file
     )
 
+    return FileResponse(
 
+        path=
+
+        "outputs/api_outputs.zip",
+
+        filename=
+
+        "api_outputs.zip",
+
+        media_type=
+
+        "application/zip"
+    )
 # ==========================
 # DOWNLOAD ZIP
 # ==========================

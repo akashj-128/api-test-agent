@@ -1,0 +1,11 @@
+services:
+
+- type: web
+
+  name: nextTest-ai
+
+  runtime: docker
+
+  plan: free
+
+  autoDeploy: true
