@@ -2,12 +2,20 @@ import json
 import re
 
 
-def resolve_ref(swagger, ref):
+def resolve_ref(
+    swagger,
+    ref
+):
 
-    ref_path = ref.replace(
-        "#/",
-        ""
-    ).split("/")
+    ref_path = (
+
+        ref
+        .replace(
+            "#/",
+            ""
+        )
+        .split("/")
+    )
 
     obj = swagger
 
@@ -23,14 +31,19 @@ def extract_path_params(
 ):
 
     return re.findall(
+
         r"\{(.*?)\}",
+
         endpoint
     )
 
 
 def build_field_metadata(
+
     properties,
+
     required_fields
+
 ):
 
     metadata = {}
@@ -100,7 +113,8 @@ def parse_swagger(
 
     with open(
         file_path,
-        "r"
+        "r",
+        encoding="utf-8"
     ) as file:
 
         swagger = json.load(
@@ -116,7 +130,19 @@ def parse_swagger(
 
     for endpoint, methods in paths.items():
 
+        if not isinstance(
+            methods,
+            dict
+        ):
+            continue
+
         for method, config in methods.items():
+
+            if not isinstance(
+                config,
+                dict
+            ):
+                continue
 
             field_metadata = {}
 
@@ -124,23 +150,27 @@ def parse_swagger(
 
             responses = {}
 
-            # ==================================
+            # ======================
             # REQUEST BODY
-            # ==================================
+            # ======================
 
-            if "requestBody" in config:
+            request_body = config.get(
+                "requestBody",
+                {}
+            )
+
+            if isinstance(
+                request_body,
+                dict
+            ):
 
                 content = (
 
-                    config[
-                        "requestBody"
-                    ]
-
+                    request_body
                     .get(
                         "content",
                         {}
                     )
-
                     .get(
                         "application/json",
                         {}
@@ -187,63 +217,79 @@ def parse_swagger(
                         )
                     )
 
-                elif "properties" in schema:
-
-                    properties = (
-
-                        schema.get(
-                            "properties",
-                            {}
-                        )
-                    )
-
-                    required_fields = (
-
-                        schema.get(
-                            "required",
-                            []
-                        )
-                    )
+                elif isinstance(
+                    schema,
+                    dict
+                ):
 
                     field_metadata = (
 
                         build_field_metadata(
 
-                            properties,
+                            schema.get(
+                                "properties",
+                                {}
+                            ),
 
-                            required_fields
+                            schema.get(
+                                "required",
+                                []
+                            )
                         )
                     )
 
-            # ==================================
+            # ======================
             # QUERY PARAMETERS
-            # ==================================
+            # ======================
 
             parameters = config.get(
                 "parameters",
                 []
             )
 
-            for param in parameters:
+            if isinstance(
+                parameters,
+                list
+            ):
 
-                if param.get(
-                    "in"
-                ) == "query":
+                for param in parameters:
 
-                    query_params.append({
+                    if (
 
-                        "name":
+                        isinstance(
+                            param,
+                            dict
+                        )
+
+                        and
+
+                        param.get(
+                            "in"
+                        )
+
+                        ==
+
+                        "query"
+
+                    ):
+
+                        query_params.append({
+
+                            "name":
+
                             param.get(
                                 "name"
                             ),
 
-                        "required":
+                            "required":
+
                             param.get(
                                 "required",
                                 False
                             ),
 
-                        "type":
+                            "type":
+
                             param.get(
                                 "schema",
                                 {}
@@ -251,29 +297,46 @@ def parse_swagger(
                                 "type",
                                 "unknown"
                             )
-                    })
+                        })
 
-            # ==================================
+            # ======================
             # RESPONSES
-            # ==================================
+            # ======================
 
-            for status_code, response in config.get(
+            raw_responses = config.get(
                 "responses",
                 {}
-            ).items():
+            )
 
-                responses[status_code] = {
+            if isinstance(
+                raw_responses,
+                dict
+            ):
 
-                    "description":
-                        response.get(
-                            "description",
-                            ""
-                        )
-                }
+                for status_code, response in raw_responses.items():
 
-            # ==================================
-            # FINAL OBJECT
-            # ==================================
+                    if isinstance(
+                        response,
+                        dict
+                    ):
+
+                        responses[
+
+                            status_code
+
+                        ] = {
+
+                            "description":
+
+                            response.get(
+                                "description",
+                                ""
+                            )
+                        }
+
+            # ======================
+            # FINAL OUTPUT
+            # ======================
 
             api_details.append({
 

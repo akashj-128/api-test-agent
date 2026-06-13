@@ -1,473 +1,395 @@
 <!DOCTYPE html>
-
-<html>
-
+<html lang="en">
 <head>
-
-<meta charset="UTF-8">
-
-<title>
-
-NextTest AI
-
-</title>
-
-<style>
-
-*{
-
-margin:0;
-
-padding:0;
-
-box-sizing:border-box;
-
-font-family:Arial;
-
-}
-
-body{
-
-height:100vh;
-
-display:flex;
-
-justify-content:center;
-
-align-items:center;
-
-background:
-
-linear-gradient(
-135deg,
-#0f172a,
-#2563eb
-);
-
-}
-
-.container{
-
-background:white;
-
-width:650px;
-
-padding:50px;
-
-border-radius:25px;
-
-box-shadow:
-0 25px 60px rgba(0,0,0,.25);
-
-text-align:center;
-
-}
-
-h1{
-
-font-size:38px;
-
-margin-bottom:10px;
-
-color:#0f172a;
-
-}
-
-.subtitle{
-
-color:#666;
-
-line-height:1.8;
-
-margin-bottom:35px;
-
-}
-
-.upload{
-
-border:2px dashed #2563eb;
-
-padding:45px;
-
-border-radius:18px;
-
-cursor:pointer;
-
-transition:.3s;
-
-display:block;
-
-}
-
-.upload:hover{
-
-background:#eff6ff;
-
-}
-
-input{
-
-display:none;
-
-}
-
-.filename{
-
-margin-top:18px;
-
-color:#2563eb;
-
-font-weight:bold;
-
-}
-
-button{
-
-margin-top:30px;
-
-width:100%;
-
-padding:18px;
-
-font-size:18px;
-
-background:#2563eb;
-
-color:white;
-
-border:none;
-
-border-radius:14px;
-
-cursor:pointer;
-
-transition:.3s;
-
-}
-
-button:hover{
-
-background:#1d4ed8;
-
-}
-
-.loading{
-
-display:none;
-
-margin-top:25px;
-
-color:#2563eb;
-
-font-size:18px;
-
-}
-
-.footer{
-
-margin-top:35px;
-
-color:#999;
-
-font-size:14px;
-
-}
-
-</style>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NextTest AI</title>
+    <style>
+        :root {
+            --bg-color: #030712;
+            --card-bg: rgba(17, 24, 39, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.15);
+            --secondary: #3b82f6;
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden; /* CRITICAL: Prevents the background glows from altering body width metrics */
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--bg-color);
+            /* Modern subtle grid background */
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-position: center;
+            padding: 24px;
+            color: var(--text-main);
+            position: relative;
+        }
+
+        /* Ambient glow spots safely isolated so they never displace layout centers */
+        body::before {
+            content: "";
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+            top: -100px;
+            left: -100px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        body::after {
+            content: "";
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, transparent 70%);
+            bottom: -100px;
+            right: -100px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            width: 100%;
+            max-width: 620px;
+            padding: 48px;
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            /* Ensures strict spatial symmetry */
+            margin: auto; 
+        }
+
+        /* Container for the title to handle the layout and glowing effect */
+        .title-container {
+            position: relative;
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+
+        h1 {
+            font-size: 46px;
+            font-weight: 900;
+            letter-spacing: -0.06em;
+            line-height: 1.1;
+            
+            /* 3-color premium metallic gradient */
+            background: linear-gradient(
+                135deg, 
+                #ffffff 0%, 
+                #818cf8 40%, 
+                #3b82f6 70%, 
+                #1d4ed8 100%
+            );
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            
+            /* Smooth shine shimmer animation */
+            animation: shine 5s linear infinite;
+        }
+
+        /* Futuristic "AI" badge styling */
+        h1 span.ai-badge {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            -webkit-text-fill-color: #ffffff; 
+            background: linear-gradient(135deg, #4f46e5, #06b6d4);
+            padding: 4px 10px;
+            border-radius: 8px;
+            margin-left: 10px;
+            vertical-align: middle;
+            display: inline-block;
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transform: translateY(-4px);
+        }
+
+        /* Subtle background glow localized exactly behind the text */
+        .title-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 60%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.25) 0%, transparent 70%);
+            z-index: -1;
+            filter: blur(10px);
+        }
+
+        /* Shimmer Keyframe */
+        @keyframes shine {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            line-height: 1.6;
+            font-size: 16px;
+            margin-bottom: 36px;
+        }
+        
+        .subtitle strong {
+            color: #e5e7eb;
+        }
+
+        .upload {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            padding: 40px 24px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            background: rgba(255, 255, 255, 0.02);
+            position: relative;
+        }
+
+        .upload:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.04);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .upload-icon {
+            font-size: 40px;
+            margin-bottom: 16px;
+            opacity: 0.8;
+            transition: transform 0.2s ease;
+        }
+
+        .upload:hover .upload-icon {
+            transform: translateY(-4px);
+        }
+
+        .upload-text {
+            font-size: 15px;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        .upload-subtext {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .filename {
+            margin-top: 16px;
+            font-size: 14px;
+            color: var(--primary);
+            font-weight: 600;
+            background: rgba(99, 102, 241, 0.1);
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            display: inline-block;
+            max-width: 90%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        button {
+            margin-top: 32px;
+            width: 100%;
+            padding: 16px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: #ffffff;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(99, 102, 241, 0.45);
+            filter: brightness(1.1);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #374151;
+            color: #9ca3af;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            margin-top: 24px;
+            color: var(--primary);
+            font-size: 15px;
+            font-weight: 600;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; transform: scale(1.02); }
+        }
+
+        .footer {
+            margin-top: 40px;
+            color: #4b5563;
+            font-size: 13px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 24px;
+        }
+
+        .footer span {
+            color: #ef4444;
+        }
+
+        /* Responsive scaling */
+        @media (max-width: 480px) {
+            .container {
+                padding: 32px 20px;
+            }
+            h1 {
+                font-size: 36px;
+            }
+            h1 span.ai-badge {
+                font-size: 11px;
+                padding: 2px 6px;
+            }
+        }
+    </style>
 </head>
-
 <body>
 
 <div class="container">
+    <div class="title-container">
+        <div class="title-glow"></div>
+        <h1>NextTest<span class="ai-badge">AI</span></h1>
+    </div>
+    
+    <p class="subtitle">
+        Transform Swagger & PDF into <br>
+        <strong>Test Cases • Payloads • Postman Collections</strong><br>
+        Fast • Smart • Automated
+    </p>
 
-<h1>
+    <label class="upload" for="file">
+        <div class="upload-icon">📄</div>
+        <div class="upload-text">Drop Swagger / PDF here</div>
+        <div class="upload-subtext">or click to browse from device</div>
+        <input type="file" id="file">
+        <div class="filename" id="filename" style="display: none;">No file selected</div>
+    </label>
 
-🚀 API TestGen AI
+    <button onclick="uploadFile()" id="btn">⚡ Generate Test Assets</button>
 
-</h1>
+    <div class="loading" id="loading">⚙️ Building Test Assets...</div>
 
-<p class="subtitle">
-
-Generate Test Cases • Payloads • Postman Collection
-
-<br><br>
-
-Upload Swagger JSON or API PDF
-
-</p>
-
-<label
-
-class="upload"
-
-for="file"
-
->
-
-📄
-
-<br><br>
-
-Drop Swagger / PDF
-
-<br>
-
-or Click to Upload
-
-
-<input
-
-type="file"
-
-id="file"
-
->
-
-<div
-
-class="filename"
-
-id="filename"
-
->
-
-No file selected
-
+    <div class="footer">
+        © 2026 NextTest AI • Built with <span>❤️</span> by Akash Jatav
+    </div>
 </div>
-
-</label>
-
-
-<button
-
-onclick="uploadFile()"
-
-id="btn"
-
->
-
-⚡ Generate Test Assets
-
-</button>
-
-
-<div
-
-class="loading"
-
-id="loading"
-
->
-
-⚙️ Building Test Assets...
-
-</div>
-
-
-<div class="footer">
-
-Powered by API TestGen AI
-
-</div>
-
-</div>
-
-
 
 <script>
+const fileInput = document.getElementById("file");
+const filenameDiv = document.getElementById("filename");
 
-document
-.getElementById(
-"file"
-)
+fileInput.addEventListener("change", function() {
+    if (this.files.length) {
+        filenameDiv.innerText = this.files[0].name;
+        filenameDiv.style.display = "inline-block";
+    } else {
+        filenameDiv.innerText = "";
+        filenameDiv.style.display = "none";
+    }
+});
 
-.addEventListener(
+async function uploadFile() {
+    const file = fileInput.files[0];
+    const loadingDiv = document.getElementById("loading");
+    const actionButton = document.getElementById("btn");
 
-"change",
+    if (!file) {
+        alert("Please select a file first.");
+        return;
+    }
 
-function(){
+    loadingDiv.style.display = "block";
+    actionButton.disabled = true;
 
-if(
-this.files.length
-){
+    const form = new FormData();
+    form.append("file", file);
 
-document
-.getElementById(
-"filename"
-)
+    try {
+        const response = await fetch("/generate-ui", {
+            method: "POST",
+            body: form
+        });
 
-.innerText=
+        if (!response.ok) throw new Error("Server error");
 
-this.files[0].name
-
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        
+        a.href = url;
+        a.download = "api_outputs.zip";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        
+        window.URL.revokeObjectURL(url);
+    } catch (error) {
+        alert("Generation Failed. Please check your network or server status.");
+    } finally {
+        loadingDiv.style.display = "none";
+        actionButton.disabled = false;
+    }
 }
-
-}
-
-)
-
-
-
-async function uploadFile(){
-
-const file=
-
-document
-.getElementById(
-"file"
-)
-
-.files[0]
-
-
-if(
-
-!file
-
-){
-
-alert(
-"Please select file"
-)
-
-return
-
-}
-
-
-document
-.getElementById(
-"loading"
-)
-
-.style.display=
-
-"block"
-
-
-const form=
-
-new FormData()
-
-
-form.append(
-
-"file",
-
-file
-
-)
-
-
-try{
-
-const response=
-
-await fetch(
-
-"/generate-ui",
-
-{
-
-method:
-
-"POST",
-
-body:
-
-form
-
-}
-
-)
-
-
-if(
-
-!response.ok
-
-){
-
-throw new Error()
-
-}
-
-
-const blob=
-
-await response.blob()
-
-
-const url=
-
-window.URL.createObjectURL(
-blob
-)
-
-
-const a=
-
-document.createElement(
-"a"
-)
-
-
-a.href=
-
-url
-
-
-a.download=
-
-"api_outputs.zip"
-
-
-document.body.appendChild(
-a
-)
-
-
-a.click()
-
-
-a.remove()
-
-
-window.URL.revokeObjectURL(
-url
-)
-
-
-alert(
-"Download Started 🚀"
-)
-
-}
-
-catch{
-
-alert(
-"Generation Failed"
-)
-
-}
-
-
-document
-.getElementById(
-"loading"
-)
-
-.style.display=
-
-"none"
-
-}
-
-
 </script>
 
 </body>
-
 </html>
