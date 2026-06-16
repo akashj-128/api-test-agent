@@ -1,12 +1,17 @@
-venv/
-__pycache__/
-*.pyc
+uploads/
 
 outputs/
+
+*.mkv
+
+*.zip
+
 *.xlsx
-*.json
+
+*.pdf
+
+__pycache__/
+
+venv/
 
 .env
-
-.idea/
-.vscode/

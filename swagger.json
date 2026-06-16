@@ -1,0 +1,97 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Customer Onboarding API",
+    "version": "1.0.0",
+    "description": "API for customer onboarding"
+  },
+  "servers": [
+    {
+      "url": "https://api.bankdemo.com"
+    }
+  ],
+  "paths": {
+    "/v1/customer/create": {
+      "post": {
+        "summary": "Create Customer",
+        "description": "Creates a new customer",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "customerId": "CUST12345",
+                "firstName": "Akash",
+                "lastName": "Jatav",
+                "mobile": "9876543210",
+                "email": "akash@example.com",
+                "pan": "ABCDE1234F",
+                "dob": "2000-07-05"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Customer Created",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "SUCCESS",
+                  "customerReferenceNo": "REF123456"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation Error"
+          }
+        }
+      }
+    },
+
+    "/v1/customer/details/{customerId}": {
+      "get": {
+        "summary": "Get Customer Details",
+        "parameters": [
+          {
+            "name": "customerId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          }
+        }
+      }
+    },
+
+    "/v1/customer/update": {
+      "put": {
+        "summary": "Update Customer",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": {
+                "customerId": "CUST12345",
+                "mobile": "9999999999",
+                "email": "updated@example.com"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated Successfully"
+          }
+        }
+      }
+    }
+  }
+}
