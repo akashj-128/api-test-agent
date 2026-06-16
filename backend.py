@@ -55,7 +55,7 @@ def home():
 
         "message":
 
-        "API Agent Running"
+        "NextTest AI Running"
     }
 
 
@@ -63,9 +63,7 @@ def home():
 # UI
 # ==========================
 
-@app.get(
-    "/ui"
-)
+@app.get("/ui")
 async def ui(
 
     request: Request
@@ -124,9 +122,7 @@ def create_zip():
 # GENERATE
 # ==========================
 
-@app.post(
-    "/generate"
-)
+@app.post("/generate")
 
 async def generate(
 
@@ -134,120 +130,174 @@ async def generate(
 
 ):
 
-    os.makedirs(
-        "uploads",
-        exist_ok=True
-    )
+    try:
 
-    os.makedirs(
-        "outputs",
-        exist_ok=True
-    )
-
-    upload_path = (
-
-        "uploads/"
-        +
-        file.filename
-    )
-
-    with open(
-
-        upload_path,
-
-        "wb"
-
-    ) as buffer:
-
-        shutil.copyfileobj(
-
-            file.file,
-
-            buffer
+        os.makedirs(
+            "uploads",
+            exist_ok=True
         )
 
-    # PARSER
+        os.makedirs(
+            "outputs",
+            exist_ok=True
+        )
 
-    if file.filename.endswith(
-        ".json"
-    ):
+        upload_path = (
 
-        api_details = (
+            "uploads/"
+            +
+            file.filename
+        )
 
-            parse_swagger(
-                upload_path
+        with open(
+
+            upload_path,
+
+            "wb"
+
+        ) as buffer:
+
+            shutil.copyfileobj(
+
+                file.file,
+
+                buffer
+            )
+
+        # VALIDATION
+
+        if not (
+
+            file.filename.endswith(
+                ".json"
+            )
+
+            or
+
+            file.filename.endswith(
+                ".pdf"
+            )
+
+        ):
+
+            return {
+
+                "success":
+
+                False,
+
+                "message":
+
+                "Only PDF/JSON supported"
+            }
+
+        # PARSER
+
+        if file.filename.endswith(
+            ".json"
+        ):
+
+            api_details = (
+
+                parse_swagger(
+                    upload_path
+                )
+            )
+
+        else:
+
+            api_details = (
+
+                parse_pdf(
+                    upload_path
+                )
+            )
+
+        # EMPTY CHECK
+
+        if not api_details:
+
+            return {
+
+                "success":
+
+                False,
+
+                "message":
+
+                "No API details found"
+            }
+
+        # GENERATE
+
+        positive, negative, boundary, security = (
+
+            generate_test_cases(
+                api_details
             )
         )
 
-    elif file.filename.endswith(
-        ".pdf"
-    ):
+        export_excel(
 
-        api_details = (
+            positive,
 
-            parse_pdf(
-                upload_path
-            )
+            negative,
+
+            boundary,
+
+            security,
+
+            "outputs/api_test_cases.xlsx"
         )
 
-    else:
+        generate_postman_collection(
+
+            api_details,
+
+            "outputs/postman_collection.json"
+        )
+
+        zip_file = (
+
+            create_zip()
+        )
 
         return {
 
-            "error":
+            "success":
 
-            "Only PDF/JSON supported"
+            True,
+
+            "zip":
+
+            zip_file
         }
 
-    # GENERATE
+    except Exception as e:
 
-    positive, negative, boundary, security = (
-
-        generate_test_cases(
-            api_details
+        print(
+            e
         )
-    )
 
-    export_excel(
+        return {
 
-        positive,
+            "success":
 
-        negative,
+            False,
 
-        boundary,
+            "message":
 
-        security,
-
-        "outputs/api_test_cases.xlsx"
-    )
-
-    generate_postman_collection(
-
-        api_details,
-
-        "outputs/postman_collection.json"
-    )
-
-    create_zip()
-
-    return {
-
-        "message":
-
-        "Generated Successfully",
-
-        "download":
-
-        "http://127.0.0.1:8000/download/zip"
-    }
+            str(
+                e
+            )
+        }
 
 
 # ==========================
 # GENERATE UI
 # ==========================
-@app.post(
-    "/generate-ui"
-)
+
+@app.post("/generate-ui")
 
 async def generate_ui(
 
@@ -255,31 +305,53 @@ async def generate_ui(
 
 ):
 
-    await generate(
-        file
+    result = (
+
+        await generate(
+            file
+        )
     )
 
-    return FileResponse(
+    if (
 
-        path=
+        isinstance(
+            result,
+            dict
+        )
 
-        "outputs/api_outputs.zip",
+        and
 
-        filename=
+        result.get(
+            "success"
+        )
 
-        "api_outputs.zip",
+    ):
 
-        media_type=
+        return FileResponse(
 
-        "application/zip"
-    )
+            path=
+
+            result[
+                "zip"
+            ],
+
+            filename=
+
+            "api_outputs.zip",
+
+            media_type=
+
+            "application/zip"
+        )
+
+    return result
+
+
 # ==========================
 # DOWNLOAD ZIP
 # ==========================
 
-@app.get(
-    "/download/zip"
-)
+@app.get("/download/zip")
 
 def download_zip():
 
@@ -299,9 +371,7 @@ def download_zip():
 # DOWNLOAD EXCEL
 # ==========================
 
-@app.get(
-    "/download/excel"
-)
+@app.get("/download/excel")
 
 def download_excel():
 
@@ -321,9 +391,7 @@ def download_excel():
 # DOWNLOAD POSTMAN
 # ==========================
 
-@app.get(
-    "/download/postman"
-)
+@app.get("/download/postman")
 
 def download_postman():
 

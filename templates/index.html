@@ -15,28 +15,24 @@
             --text-main: #f9fafb;
             --text-muted: #9ca3af;
         }
-
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
             font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
         }
-
         html, body {
             width: 100%;
             max-width: 100%;
-            overflow-x: hidden; /* CRITICAL: Prevents the background glows from altering body width metrics */
+            overflow-x: hidden;
         }
-
         body {
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             background-color: var(--bg-color);
-            /* Modern subtle grid background */
-            background-image: 
+            background-image:
                 linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
             background-size: 40px 40px;
@@ -45,8 +41,6 @@
             color: var(--text-main);
             position: relative;
         }
-
-        /* Ambient glow spots safely isolated so they never displace layout centers */
         body::before {
             content: "";
             position: absolute;
@@ -58,7 +52,6 @@
             z-index: -1;
             pointer-events: none;
         }
-
         body::after {
             content: "";
             position: absolute;
@@ -70,7 +63,6 @@
             z-index: -1;
             pointer-events: none;
         }
-
         .container {
             background: var(--card-bg);
             backdrop-filter: blur(24px);
@@ -82,46 +74,30 @@
             border: 1px solid var(--border-color);
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
             text-align: center;
-            /* Ensures strict spatial symmetry */
-            margin: auto; 
+            margin: auto;
         }
-
-        /* Container for the title to handle the layout and glowing effect */
         .title-container {
             position: relative;
             margin-bottom: 16px;
             display: inline-block;
         }
-
         h1 {
             font-size: 46px;
             font-weight: 900;
             letter-spacing: -0.06em;
             line-height: 1.1;
-            
-            /* 3-color premium metallic gradient */
-            background: linear-gradient(
-                135deg, 
-                #ffffff 0%, 
-                #818cf8 40%, 
-                #3b82f6 70%, 
-                #1d4ed8 100%
-            );
+            background: linear-gradient(135deg, #ffffff 0%, #818cf8 40%, #3b82f6 70%, #1d4ed8 100%);
             background-size: 200% auto;
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            
-            /* Smooth shine shimmer animation */
             animation: shine 5s linear infinite;
         }
-
-        /* Futuristic "AI" badge styling */
         h1 span.ai-badge {
             font-size: 14px;
             font-weight: 800;
             letter-spacing: 0.1em;
             text-transform: uppercase;
-            -webkit-text-fill-color: #ffffff; 
+            -webkit-text-fill-color: #ffffff;
             background: linear-gradient(135deg, #4f46e5, #06b6d4);
             padding: 4px 10px;
             border-radius: 8px;
@@ -132,8 +108,6 @@
             border: 1px solid rgba(255, 255, 255, 0.2);
             transform: translateY(-4px);
         }
-
-        /* Subtle background glow localized exactly behind the text */
         .title-glow {
             position: absolute;
             top: 50%;
@@ -145,25 +119,40 @@
             z-index: -1;
             filter: blur(10px);
         }
-
-        /* Shimmer Keyframe */
         @keyframes shine {
             0% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
             100% { background-position: 0% 50%; }
         }
-
         .subtitle {
             color: var(--text-muted);
             line-height: 1.6;
             font-size: 16px;
             margin-bottom: 36px;
         }
-        
         .subtitle strong {
             color: #e5e7eb;
         }
-
+        .samples {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .sample-btn {
+            width: auto;
+            padding: 12px 20px;
+            margin-top: 0;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            box-shadow: none;
+        }
+        .sample-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: none;
+        }
         .upload {
             display: flex;
             flex-direction: column;
@@ -177,40 +166,33 @@
             background: rgba(255, 255, 255, 0.02);
             position: relative;
         }
-
         .upload:hover {
             border-color: var(--primary);
             background: rgba(99, 102, 241, 0.04);
             box-shadow: 0 0 20px var(--primary-glow);
         }
-
         .upload-icon {
             font-size: 40px;
             margin-bottom: 16px;
             opacity: 0.8;
             transition: transform 0.2s ease;
         }
-
         .upload:hover .upload-icon {
             transform: translateY(-4px);
         }
-
         .upload-text {
             font-size: 15px;
             color: var(--text-main);
             font-weight: 500;
         }
-
         .upload-subtext {
             font-size: 13px;
             color: var(--text-muted);
             margin-top: 4px;
         }
-
         input[type="file"] {
             display: none;
         }
-
         .filename {
             margin-top: 16px;
             font-size: 14px;
@@ -226,7 +208,6 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
-
         button {
             margin-top: 32px;
             width: 100%;
@@ -242,17 +223,14 @@
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
         }
-
         button:hover {
             transform: translateY(-2px);
             box-shadow: 0 12px 24px rgba(99, 102, 241, 0.45);
             filter: brightness(1.1);
         }
-
         button:active {
             transform: translateY(0);
         }
-
         button:disabled {
             background: #374151;
             color: #9ca3af;
@@ -260,7 +238,6 @@
             box-shadow: none;
             transform: none;
         }
-
         .loading {
             display: none;
             margin-top: 24px;
@@ -269,12 +246,75 @@
             font-weight: 600;
             animation: pulse 1.5s infinite ease-in-out;
         }
-
         @keyframes pulse {
             0%, 100% { opacity: 0.6; }
             50% { opacity: 1; transform: scale(1.02); }
         }
-
+        .message {
+            display: none;
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 14px;
+            font-weight: 600;
+            transition: opacity 0.3s ease;
+        }
+        .success {
+            display: block;
+            background: #ecfdf5;
+            color: #166534;
+        }
+        .error {
+            display: block;
+            background: #fef2f2;
+            color: #dc2626;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .modal-box {
+            background: #111827;
+            width: 700px;
+            max-width: 90%;
+            padding: 35px;
+            border-radius: 20px;
+            position: relative;
+            border: 1px solid rgba(255,255,255,0.1);
+            text-align: left;
+        }
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            cursor: pointer;
+            font-size: 20px;
+            color: var(--text-muted);
+        }
+        .close:hover {
+            color: var(--text-main);
+        }
+        pre {
+            margin-top: 20px;
+            white-space: pre-wrap;
+            line-height: 1.5;
+            background: #030712;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 13px;
+            color: #34d399;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
         .footer {
             margin-top: 40px;
             color: #4b5563;
@@ -282,40 +322,29 @@
             border-top: 1px solid rgba(255, 255, 255, 0.05);
             padding-top: 24px;
         }
-
-        .footer span {
-            color: #ef4444;
-        }
-
-        /* Responsive scaling */
         @media (max-width: 480px) {
-            .container {
-                padding: 32px 20px;
-            }
-            h1 {
-                font-size: 36px;
-            }
-            h1 span.ai-badge {
-                font-size: 11px;
-                padding: 2px 6px;
-            }
+            .container { padding: 32px 20px; }
+            h1 { font-size: 36px; }
+            h1 span.ai-badge { font-size: 11px; padding: 2px 6px; }
+            .samples { flex-direction: column; gap: 8px;}
         }
     </style>
 </head>
 <body>
-
 <div class="container">
     <div class="title-container">
         <div class="title-glow"></div>
         <h1>NextTest<span class="ai-badge">AI</span></h1>
     </div>
-    
     <p class="subtitle">
         Transform Swagger & API Specs into <br>
         <strong>Test Cases • Payloads • Postman Collections</strong><br>
         Fast • Smart • Automated
     </p>
-
+    <div class="samples">
+        <button class="sample-btn" onclick="showSwagger()">📘 Sample Swagger</button>
+        <button class="sample-btn" onclick="showPdf()">📄 Sample PDF</button>
+    </div>
     <label class="upload" for="file">
         <div class="upload-icon">📄</div>
         <div class="upload-text">Drop Swagger / PDF here</div>
@@ -323,19 +352,41 @@
         <input type="file" id="file">
         <div class="filename" id="filename" style="display: none;">No file selected</div>
     </label>
-
     <button onclick="uploadFile()" id="btn">⚡ Generate Test Assets</button>
-
     <div class="loading" id="loading">⚙️ Building Test Assets...</div>
-
-    <div class="footer">
-        © 2026 NextTest AI • Built with <span>❤️</span> by Akash Jatav
+    <div class="message" id="message"></div>
+    <div class="modal" id="preview">
+        <div class="modal-box">
+            <span class="close" onclick="closePreview()">✕</span>
+            <h3 id="preview-title"></h3>
+            <pre id="preview-content"></pre>
+        </div>
     </div>
+    <div class="footer">© 2026 NextTest AI • Built with ❤️ by Akash Jatav</div>
 </div>
-
 <script>
 const fileInput = document.getElementById("file");
 const filenameDiv = document.getElementById("filename");
+let messageTimeout; // Holds the timer instance
+
+// Helper function to show messages and auto-hide them
+function showStatusMessage(text, type) {
+    const msg = document.getElementById("message");
+    
+    // Clear any previous active hide timer
+    clearTimeout(messageTimeout);
+    
+    msg.className = "message " + type;
+    msg.innerText = text;
+    msg.style.display = "block";
+    msg.style.opacity = "1";
+
+    // Automatically hide the message box after 4 seconds
+    messageTimeout = setTimeout(() => {
+        msg.style.opacity = "0";
+        setTimeout(() => { msg.style.display = "none"; }, 300); // Wait for transition fade
+    }, 4000);
+}
 
 fileInput.addEventListener("change", function() {
     if (this.files.length) {
@@ -348,18 +399,18 @@ fileInput.addEventListener("change", function() {
 });
 
 async function uploadFile() {
-    const file = fileInput.files[0];
-    const loadingDiv = document.getElementById("loading");
-    const actionButton = document.getElementById("btn");
+    const file = document.getElementById("file").files[0];
+    const loading = document.getElementById("loading");
+    const msg = document.getElementById("message");
+    
+    msg.style.display = "none";
 
     if (!file) {
-        alert("Please select a file first.");
+        showStatusMessage("Please select file", "error");
         return;
     }
-
-    loadingDiv.style.display = "block";
-    actionButton.disabled = true;
-
+    
+    loading.style.display = "block";
     const form = new FormData();
     form.append("file", file);
 
@@ -368,28 +419,96 @@ async function uploadFile() {
             method: "POST",
             body: form
         });
-
-        if (!response.ok) throw new Error("Server error");
-
-        const blob = await response.blob();
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        
-        a.href = url;
-        a.download = "api_outputs.zip";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        
-        window.URL.revokeObjectURL(url);
-    } catch (error) {
-        alert("Generation Failed. Please check your network or server status.");
-    } finally {
-        loadingDiv.style.display = "none";
-        actionButton.disabled = false;
+        if (response.headers.get("content-type")?.includes("application/json")) {
+            const data = await response.json();
+            showStatusMessage(data.message || "No API details found", "error");
+        } else {
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "api_outputs.zip";
+            a.click();
+            window.URL.revokeObjectURL(url);
+            showStatusMessage("Download Started 🚀", "success");
+        }
+    } catch {
+        showStatusMessage("Generation Failed", "error");
     }
+    loading.style.display = "none";
+}
+
+function showSwagger() {
+    document.getElementById("preview").style.display = "flex";
+    document.getElementById("preview-title").innerText = "Swagger OpenAPI 3.0 (Sample)";
+    document.getElementById("preview-content").textContent = `openapi: 3.0.3
+info:
+  title: User Management API
+  version: 1.0.0
+paths:
+  /api/v1/users:
+    post:
+      summary: Create new enterprise account
+      operationId: createUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, email, role]
+              properties:
+                username:
+                  type: string
+                  example: "john_doe"
+                email:
+                  type: string
+                  format: email
+                  example: "john.doe@example.com"
+                role:
+                  type: string
+                  enum: [admin, member, guest]
+                  example: "member"
+      responses:
+        '201':
+          description: User created successfully
+        '400':
+          description: Validation or structural payload error`;
+}
+
+function showPdf() {
+    document.getElementById("preview").style.display = "flex";
+    document.getElementById("preview-title").innerText = "Parsed PDF Specification (Sample)";
+    document.getElementById("preview-content").textContent = `==================================================
+NEXTTEST AI - SYSTEM PARSED SPECIFICATION
+==================================================
+
+[ENDPOINT]
+Method: POST
+Path: /api/v1/auth/login
+
+[HEADERS]
+Content-Type: application/json
+Accept: application/json
+
+[REQUEST BODY SCHEMA]
+{
+  "identity_provider": "string (Required) -> Choose: 'custom' or 'oauth'",
+  "credentials": {
+    "user_id": "string (Required, UUID v4 format)",
+    "secret_token": "string (Required, minLength: 8, alpha-numeric)"
+  }
+}
+
+[EXPECTED STATUS CODES]
+- 200 OK: Authentication successful, returns JWT bearer token object.
+- 401 Unauthorized: Invalid secret token or deactivated user_id reference.
+- 422 Unprocessable: Missing payload or incorrect data structures.`;
+}
+
+function closePreview() {
+    document.getElementById("preview").style.display = "none";
 }
 </script>
-
 </body>
 </html>
