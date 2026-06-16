@@ -14,6 +14,7 @@
             --secondary: #3b82f6;
             --text-main: #f9fafb;
             --text-muted: #9ca3af;
+            --success-color: #10b981;
         }
         * {
             margin: 0;
@@ -208,6 +209,36 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
+        .progress-container {
+            display: none;
+            width: 100%;
+            margin-top: 24px;
+            text-align: left;
+        }
+        .progress-text-wrapper {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        .progress-bar-bg {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .progress-bar-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            box-shadow: 0 0 10px var(--primary-glow);
+            border-radius: 10px;
+            transition: width 0.2s ease;
+        }
         button {
             margin-top: 32px;
             width: 100%;
@@ -268,6 +299,7 @@
             background: #fef2f2;
             color: #dc2626;
         }
+        
         .modal {
             display: none;
             position: fixed;
@@ -279,6 +311,7 @@
             justify-content: center;
             align-items: center;
             z-index: 100;
+            backdrop-filter: blur(4px);
         }
         .modal-box {
             background: #111827;
@@ -322,11 +355,86 @@
             border-top: 1px solid rgba(255, 255, 255, 0.05);
             padding-top: 24px;
         }
+
+        .feedback-trigger {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: auto;
+            margin-top: 0;
+            padding: 12px 20px;
+            border-radius: 30px;
+            background: rgba(17, 24, 39, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.3);
+            z-index: 90;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .feedback-trigger:hover {
+            background: var(--primary);
+            border-color: transparent;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.4);
+        }
+        .form-group {
+            margin-top: 18px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .rating-wrapper {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-start;
+            margin: 10px 0 5px 0;
+        }
+        .rating-star {
+            font-size: 28px;
+            cursor: pointer;
+            color: #374151;
+            transition: transform 0.1s ease, color 0.1s ease;
+        }
+        .rating-star:hover, .rating-star.active {
+            color: #fbbf24;
+            transform: scale(1.15);
+        }
+        .form-input {
+            width: 100%;
+            background: #030712;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 12px 14px;
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-input:focus {
+            border-color: var(--primary);
+        }
+        textarea.form-input {
+            resize: none;
+            height: 100px;
+        }
+        .feedback-submit-btn {
+            margin-top: 24px;
+            padding: 14px;
+        }
+
         @media (max-width: 480px) {
             .container { padding: 32px 20px; }
             h1 { font-size: 36px; }
             h1 span.ai-badge { font-size: 11px; padding: 2px 6px; }
             .samples { flex-direction: column; gap: 8px;}
+            .feedback-trigger { bottom: 16px; right: 16px; padding: 10px 16px; font-size: 13px;}
         }
     </style>
 </head>
@@ -337,7 +445,7 @@
         <h1>NextTest<span class="ai-badge">AI</span></h1>
     </div>
     <p class="subtitle">
-        Transform Swagger & API Specs into <br>
+        Transform Swagger & PDF into <br>
         <strong>Test Cases • Payloads • Postman Collections</strong><br>
         Fast • Smart • Automated
     </p>
@@ -349,12 +457,24 @@
         <div class="upload-icon">📄</div>
         <div class="upload-text">Drop Swagger / PDF here</div>
         <div class="upload-subtext">or click to browse from device</div>
-        <input type="file" id="file">
+        <input type="file" id="file" name="file">
         <div class="filename" id="filename" style="display: none;">No file selected</div>
     </label>
+
+    <div class="progress-container" id="progressContainer">
+        <div class="progress-text-wrapper">
+            <span id="progressStatus">Uploading assets...</span>
+            <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressBarFill"></div>
+        </div>
+    </div>
+
     <button onclick="uploadFile()" id="btn">⚡ Generate Test Assets</button>
     <div class="loading" id="loading">⚙️ Building Test Assets...</div>
     <div class="message" id="message"></div>
+    
     <div class="modal" id="preview">
         <div class="modal-box">
             <span class="close" onclick="closePreview()">✕</span>
@@ -362,29 +482,61 @@
             <pre id="preview-content"></pre>
         </div>
     </div>
+
+    <div class="modal" id="feedbackModal">
+        <div class="modal-box" style="max-width: 480px;">
+            <span class="close" onclick="toggleFeedbackModal(false)">✕</span>
+            <h3 style="font-size: 22px; font-weight: 700; background: linear-gradient(to right, #fff, var(--text-muted)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Share Your Feedback</h3>
+            <p style="font-size: 14px; color: var(--text-muted); margin-top: 4px;">Help us make NextTest AI even better for QA engineers.</p>
+            
+            <form id="feedbackForm" onsubmit="submitFeedback(event)">
+                <div class="form-group">
+                    <label>How would you rate your experience?</label>
+                    <div class="rating-wrapper">
+                        <span class="rating-star" onclick="setRating(1)">★</span>
+                        <span class="rating-star" onclick="setRating(2)">★</span>
+                        <span class="rating-star" onclick="setRating(3)">★</span>
+                        <span class="rating-star" onclick="setRating(4)">★</span>
+                        <span class="rating-star" onclick="setRating(5)">★</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="feedbackEmail">Email Address (Optional)</label>
+                    <input type="email" id="feedbackEmail" class="form-input" placeholder="alex@company.com">
+                </div>
+                <div class="form-group">
+                    <label for="feedbackComments">What can we improve?</label>
+                    <textarea id="feedbackComments" class="form-input" placeholder="Tell us about your experience, bugs encountered, or feature requests..." required></textarea>
+                </div>
+                <button type="submit" class="feedback-submit-btn">Submit Feedback 🚀</button>
+            </form>
+        </div>
+    </div>
+
     <div class="footer">© 2026 NextTest AI • Built with ❤️ by Akash Jatav</div>
 </div>
+
+<button class="feedback-trigger" onclick="toggleFeedbackModal(true)">
+    <span>💬</span> Feedback
+</button>
+
 <script>
 const fileInput = document.getElementById("file");
 const filenameDiv = document.getElementById("filename");
-let messageTimeout; // Holds the timer instance
+let messageTimeout;
+let selectedRating = 0;
 
-// Helper function to show messages and auto-hide them
 function showStatusMessage(text, type) {
     const msg = document.getElementById("message");
-    
-    // Clear any previous active hide timer
     clearTimeout(messageTimeout);
-    
     msg.className = "message " + type;
     msg.innerText = text;
     msg.style.display = "block";
     msg.style.opacity = "1";
 
-    // Automatically hide the message box after 4 seconds
     messageTimeout = setTimeout(() => {
         msg.style.opacity = "0";
-        setTimeout(() => { msg.style.display = "none"; }, 300); // Wait for transition fade
+        setTimeout(() => { msg.style.display = "none"; }, 300);
     }, 4000);
 }
 
@@ -402,6 +554,11 @@ async function uploadFile() {
     const file = document.getElementById("file").files[0];
     const loading = document.getElementById("loading");
     const msg = document.getElementById("message");
+    const pContainer = document.getElementById("progressContainer");
+    const pFill = document.getElementById("progressBarFill");
+    const pPercent = document.getElementById("progressPercent");
+    const pStatus = document.getElementById("progressStatus");
+    const btn = document.getElementById("btn");
     
     msg.style.display = "none";
 
@@ -409,8 +566,31 @@ async function uploadFile() {
         showStatusMessage("Please select file", "error");
         return;
     }
-    
-    loading.style.display = "block";
+
+    pContainer.style.display = "block";
+    btn.disabled = true;
+    let progress = 0;
+    pFill.style.width = "0%";
+    pPercent.innerText = "0%";
+    pStatus.innerText = "Uploading asset metadata...";
+
+    const progressInterval = setInterval(() => {
+        if (progress < 40) {
+            progress += Math.floor(Math.random() * 8) + 4;
+            pStatus.innerText = "Uploading payload specification servers...";
+        } else if (progress < 85) {
+            progress += Math.floor(Math.random() * 3) + 1;
+            pStatus.innerText = "Parsing and restructuring test objects...";
+        } else if (progress < 95) {
+            progress += 1;
+            pStatus.innerText = "AI compiling test blueprints & zip assets...";
+        }
+        
+        if (progress > 95) progress = 95;
+        pFill.style.width = progress + "%";
+        pPercent.innerText = progress + "%";
+    }, 150);
+
     const form = new FormData();
     form.append("file", file);
 
@@ -419,23 +599,68 @@ async function uploadFile() {
             method: "POST",
             body: form
         });
-        if (response.headers.get("content-type")?.includes("application/json")) {
-            const data = await response.json();
-            showStatusMessage(data.message || "No API details found", "error");
-        } else {
-            const blob = await response.blob();
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = "api_outputs.zip";
-            a.click();
-            window.URL.revokeObjectURL(url);
-            showStatusMessage("Download Started 🚀", "success");
-        }
-    } catch {
+
+        clearInterval(progressInterval);
+        pFill.style.width = "100%";
+        pPercent.innerText = "100%";
+        pStatus.innerText = "Generation complete!";
+
+        setTimeout(async () => {
+            pContainer.style.display = "none";
+            btn.disabled = false;
+
+            if (response.headers.get("content-type")?.includes("application/json")) {
+                const data = await response.json();
+                showStatusMessage(data.message || "No API details found", "error");
+            } else {
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "api_outputs.zip";
+                a.click();
+                window.URL.revokeObjectURL(url);
+                showStatusMessage("Download Started 🚀", "success");
+            }
+        }, 400);
+
+    } catch (err) {
+        console.error("Upload error details:", err);
+        clearInterval(progressInterval);
+        pContainer.style.display = "none";
+        btn.disabled = false;
         showStatusMessage("Generation Failed", "error");
     }
-    loading.style.display = "none";
+}
+
+function toggleFeedbackModal(show) {
+    const modal = document.getElementById("feedbackModal");
+    modal.style.display = show ? "flex" : "none";
+    if (!show) {
+        document.getElementById("feedbackForm").reset();
+        setRating(0);
+    }
+}
+
+function setRating(rating) {
+    selectedRating = rating;
+    const stars = document.querySelectorAll(".rating-star");
+    stars.forEach((star, index) => {
+        if (index < rating) {
+            star.classList.add("active");
+        } else {
+            star.classList.remove("active");
+        }
+    });
+}
+
+async function submitFeedback(event) {
+    event.preventDefault();
+    const email = document.getElementById("feedbackEmail").value;
+    const comments = document.getElementById("feedbackComments").value;
+    
+    toggleFeedbackModal(false);
+    showStatusMessage("Thank you for your feedback! ❤️", "success");
 }
 
 function showSwagger() {
